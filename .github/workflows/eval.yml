@@ -1,0 +1,24 @@
+name: Model accuracy (nightly)
+
+# Needs a self-hosted runner that has Ollama, ClickHouse and your real data.
+# Register it with the labels: self-hosted, ollama.  GitHub-hosted runners cannot run the LLM.
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: [self-hosted, ollama]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: .venv/bin/python ingest.py
+      - name: Ask the real model the reference questions
+        run: .venv/bin/python eval.py
+        env:
+          EVAL_MIN_ACCURACY: "0.7"

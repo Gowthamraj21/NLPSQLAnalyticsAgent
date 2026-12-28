@@ -1,0 +1,67 @@
+examples:
+  - question: Revenue by region in 2025
+    sql: |
+      SELECT Region, sum(SalesAmount) AS revenue
+      FROM furniture.SalesData
+      WHERE toYear(OrderDate) = 2025
+      GROUP BY Region ORDER BY revenue DESC
+  - question: Monthly profit trend
+    sql: |
+      SELECT toStartOfMonth(OrderDate) AS month, sum(Profit) AS profit
+      FROM furniture.SalesData
+      GROUP BY month ORDER BY month
+  - question: Average order value by segment
+    sql: |
+      SELECT Segment, sum(SalesAmount) / uniqExact(OrderID) AS average_order_value
+      FROM furniture.SalesData
+      GROUP BY Segment ORDER BY average_order_value DESC
+  - question: Top 5 products by units sold
+    sql: |
+      SELECT Product, sum(Quantity) AS units_sold
+      FROM furniture.SalesData
+      GROUP BY Product ORDER BY units_sold DESC LIMIT 5
+  - question: Profit margin percentage by category
+    sql: |
+      SELECT Category, round(100 * sum(Profit) / sum(SalesAmount), 1) AS profit_margin_pct
+      FROM furniture.SalesData
+      GROUP BY Category ORDER BY profit_margin_pct DESC
+  - question: Revenue by team
+    sql: |
+      SELECT Team, sum(SalesAmount) AS revenue
+      FROM furniture.SalesData
+      GROUP BY Team ORDER BY revenue DESC
+  - question: Top 10 sales executives by revenue
+    sql: |
+      SELECT SalesExecutive, sum(SalesAmount) AS revenue
+      FROM furniture.SalesData
+      GROUP BY SalesExecutive ORDER BY revenue DESC LIMIT 10
+  - question: Monthly revenue for each region (several lines on one chart)
+    sql: |
+      SELECT toStartOfMonth(OrderDate) AS month, Region, sum(SalesAmount) AS revenue
+      FROM furniture.SalesData
+      GROUP BY month, Region ORDER BY month, Region
+  - question: Compare revenue by quarter in 2025 and 2026
+    sql: |
+      SELECT toYear(OrderDate) AS year, toQuarter(OrderDate) AS quarter, sum(SalesAmount) AS revenue
+      FROM furniture.SalesData
+      GROUP BY year, quarter ORDER BY year, quarter
+  - question: Number of orders and units sold by segment
+    sql: |
+      SELECT Segment, uniqExact(OrderID) AS orders, sum(Quantity) AS units_sold
+      FROM furniture.SalesData
+      GROUP BY Segment ORDER BY orders DESC
+  - question: How many customers are in each region?
+    sql: |
+      SELECT Region, count() AS customers
+      FROM furniture.Customers
+      GROUP BY Region ORDER BY customers DESC
+  - question: How many sales executives does each team have?
+    sql: |
+      SELECT Team, count() AS executives
+      FROM furniture.SalesExecutives
+      GROUP BY Team ORDER BY Team
+  - question: Which products have the highest list price and what do they cost?
+    sql: |
+      SELECT ProductName, Category, ListPrice, UnitCost
+      FROM furniture.Products
+      ORDER BY ListPrice DESC

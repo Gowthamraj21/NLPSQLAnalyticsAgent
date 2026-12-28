@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furniture Data Chatbot</title>
+<script src="/plotly.min.js"></script>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2330; --muted:#667085; --line:#e4e7ec; --accent:#2563eb; --warn:#fff4d6; --warn-text:#7a4b00; --user:#e8f0fe; --code:#0f172a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151b; --card:#1b2029; --text:#e6e9ef; --muted:#98a2b3; --line:#2b3240; --accent:#6ea0ff; --warn:#3a2f10; --warn-text:#f5d48a; --user:#1f2a44; --code:#0b0f17; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:5; }
+  h1 { font-size:1.1rem; margin:0; }
+  #status { font-size:.78rem; color:var(--muted); }
+  main { max-width:980px; margin:0 auto; padding:20px 16px 150px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 18px; }
+  .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:7px 13px; font-size:.85rem; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .msg { margin:14px 0; }
+  .user { background:var(--user); border-radius:12px; padding:10px 14px; width:fit-content; max-width:90%; margin-left:auto; white-space:pre-wrap; }
+  .bot { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .answer { white-space:pre-wrap; line-height:1.5; }
+  .warn { background:var(--warn); color:var(--warn-text); border-radius:8px; padding:7px 11px; margin-top:10px; font-size:.85rem; }
+  .meta { color:var(--muted); font-size:.75rem; margin-top:10px; }
+  .chart { margin-top:12px; }
+  .tablewrap { overflow:auto; max-height:320px; margin-top:12px; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; }
+  th, td { padding:6px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { position:sticky; top:0; background:var(--card); }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  details { margin-top:10px; font-size:.85rem; }
+  summary { cursor:pointer; color:var(--muted); }
+  pre { background:var(--code); color:#e2e8f0; padding:10px 12px; border-radius:8px; overflow-x:auto; margin:8px 0 0; }
+  footer { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:12px 16px; }
+  .bar { max-width:980px; margin:0 auto; display:flex; gap:8px; }
+  input { flex:1; padding:12px 14px; font-size:1rem; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--text); }
+  button { padding:0 18px; font-size:.95rem; border:none; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); padding:7px 12px; }
+  button:disabled { opacity:.55; cursor:wait; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Furniture Data Chatbot</h1>
+  <div><span id="status">checking…</span> &nbsp; <button class="ghost" id="newChat">New chat</button></div>
+</header>
+<main>
+  <div class="chips" id="chips"></div>
+  <div id="log"></div>
+</main>
+<footer><div class="bar">
+  <input id="q" placeholder="Ask about revenue, profit, products, regions, teams…  (e.g. Show monthly profit as a line chart)" autocomplete="off">
+  <button id="send">Ask</button>
+</div></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const EXAMPLES = [
+  "What is the total revenue and profit?",
+  "Revenue by region as a bar chart",
+  "Monthly profit trend",
+  "Top 5 products by units sold",
+  "Profit margin percentage by category",
+  "Average order value by segment",
+  "Top 10 sales executives by revenue",
+  "Monthly revenue for each region"
+];
+let sessionId = "s-" + Math.random().toString(36).slice(2, 10);
+let busy = false;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function fmt(v) {
+  if (typeof v === "number") return Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 4 });
+  if (v === null || v === undefined) return "";
+  return String(v).replace(/T00:00:00(\.000)?Z?$/, "");
+}
+
+function renderTable(t) {
+  const wrap = el("div", "tablewrap"), table = el("table"), head = table.insertRow();
+  t.columns.forEach((c) => head.appendChild(el("th", "", c)));
+  t.data.forEach((row) => {
+    const tr = table.insertRow();
+    row.forEach((v) => { const td = tr.insertCell(); td.textContent = fmt(v); if (typeof v === "number") td.className = "num"; });
+  });
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function renderBot(d) {
+  const box = el("div", "bot");
+  box.appendChild(el("div", "answer", d.answer || "The server did not accept that request (is the question very long?)."));
+  (d.warnings || []).forEach((w) => box.appendChild(el("div", "warn", "⚠ " + w)));
+  if (d.chart) {
+    const c = el("div", "chart");
+    box.appendChild(c);
+    try { Plotly.newPlot(c, d.chart.data, d.chart.layout, { responsive: true, displaylogo: false }); }
+    catch (e) { c.textContent = "Chart could not be drawn: " + e.message; }
+  }
+  if (d.table && d.table.data.length) {
+    const det = el("details"); det.open = !d.chart;
+    det.appendChild(el("summary", "", `Table (${d.table.data.length} rows shown)`));
+    det.appendChild(renderTable(d.table));
+    box.appendChild(det);
+  }
+  if (d.sql) {
+    const det = el("details");
+    det.appendChild(el("summary", "", "SQL used"));
+    det.appendChild(el("pre", "", d.sql));
+    box.appendChild(det);
+  }
+  if (d.seconds !== undefined) box.appendChild(el("div", "meta", `${d.seconds}s · ${d.steps} model step(s)`));
+  return box;
+}
+
+async function ask(question) {
+  question = (question || "").trim();
+  if (!question || busy) return;
+  busy = true; $("send").disabled = true; $("q").value = "";
+  const log = $("log");
+  log.appendChild(el("div", "msg user", question));
+  const holder = el("div", "msg"), pending = el("div", "bot", "Thinking… 0s");
+  holder.appendChild(pending); log.appendChild(holder);
+  window.scrollTo(0, document.body.scrollHeight);
+  const t0 = Date.now();
+  const timer = setInterval(() => { pending.textContent = `Thinking… ${Math.round((Date.now() - t0) / 1000)}s`; }, 1000);
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, session_id: sessionId }) });
+    const d = await res.json();
+    holder.replaceChildren(renderBot(d));
+  } catch (e) {
+    holder.replaceChildren(renderBot({ answer: "Could not reach the server: " + e.message, warnings: [] }));
+  } finally {
+    clearInterval(timer); busy = false; $("send").disabled = false; $("q").focus();
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+}
+
+$("send").onclick = () => ask($("q").value);
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") ask($("q").value); });
+$("newChat").onclick = async () => {
+  try { await fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: "x", session_id: sessionId }) }); } catch (e) {}
+  sessionId = "s-" + Math.random().toString(36).slice(2, 10);
+  $("log").replaceChildren();
+};
+EXAMPLES.forEach((t) => { const c = el("button", "chip", t); c.onclick = () => ask(t); $("chips").appendChild(c); });
+
+fetch("/api/health").then((r) => r.json()).then((h) => {
+  const ok = String(h.clickhouse).startsWith("ok") && h.ollama === "ok";
+  $("status").textContent = ok ? `● ready · ${h.model}` : `● problem: ClickHouse ${h.clickhouse} | Ollama ${h.ollama}`;
+}).catch(() => { $("status").textContent = "● server not reachable"; });
+</script>
+</body>
+</html>

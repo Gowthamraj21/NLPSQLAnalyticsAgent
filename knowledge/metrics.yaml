@@ -1,0 +1,29 @@
+metrics:
+  - name: revenue
+    synonyms: [sales, turnover]
+    expression: "sum(SalesAmount)"
+    note: "Total SalesAmount."
+  - name: profit
+    synonyms: [net profit]
+    expression: "sum(Profit)"
+    note: "Total Profit column (SalesAmount minus TotalCost)."
+  - name: total cost
+    synonyms: [cogs, cost of goods]
+    expression: "sum(TotalCost)"
+    note: "Total cost of goods sold. CostPrice is per unit; TotalCost = Quantity x CostPrice."
+  - name: profit margin
+    synonyms: [margin]
+    expression: "sum(Profit) / sum(SalesAmount)"
+    note: "Profit divided by revenue. Multiply by 100 for a percentage."
+  - name: units sold
+    synonyms: [quantity sold, units, total quantity]
+    expression: "sum(Quantity)"
+    note: "Total Quantity."
+  - name: orders
+    synonyms: [order count, number of orders]
+    expression: "uniqExact(OrderID)"
+    note: "Distinct OrderIDs."
+  - name: average order value
+    synonyms: [aov]
+    expression: "sum(SalesAmount) / uniqExact(OrderID)"
+    note: "Revenue divided by number of orders."

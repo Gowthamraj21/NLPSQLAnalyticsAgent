@@ -1,0 +1,20 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# secrets and local state: NEVER commit these
+.env
+chroma/
+audit.log
+dq_report.json
+
+# data stays out of git (it is private); CI generates synthetic data instead
+*.xlsx
+
+.DS_Store
+.idea/
+.vscode/
