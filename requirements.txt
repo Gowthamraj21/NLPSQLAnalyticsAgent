@@ -1,6 +1,6 @@
 # runtime dependencies (what the Docker image installs)
 ollama>=0.5.1
-clickhouse-connect>=0.8
+clickhouse-connect>=1.14.0
 chromadb>=0.5
 sqlglot>=25
 fastapi>=0.110
