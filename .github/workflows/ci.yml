@@ -46,6 +46,7 @@ jobs:
           --health-retries 20
     env:
       CH_HOST: localhost
+      CH_DATABASE: NlpSql
       ANONYMIZED_TELEMETRY: "False"
     steps:
       - uses: actions/checkout@v4

@@ -4,6 +4,7 @@ import datetime
 import json
 import re
 from decimal import Decimal
+
 import clickhouse_connect
 import pandas as pd
 import plotly.express as px
@@ -194,7 +195,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "run_sql",
-            "description": "Run ONE read-only ClickHouse SELECT on the furniture tables and get the rows.",
+            "description": "Run ONE read-only ClickHouse SELECT on the NlpSql tables and get the rows.",
             "parameters": {"type": "object", "properties": {"sql": {"type": "string"}}, "required": ["sql"]},
         },
     },

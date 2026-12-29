@@ -10,7 +10,7 @@ question -> input guardrail -> RAG context -> LLM <-> tools (search_knowledge | 
 ```
 
 ## Requirements
-Python 3.10+, your ClickHouse with the `furniture` database loaded, and [Ollama](https://ollama.com).
+Python 3.10+, your ClickHouse with the `NlpSql` furniture database loaded, and [Ollama](https://ollama.com).
 8 GB RAM/VRAM for `qwen2.5:7b` (on weaker machines try `OLLAMA_MODEL=qwen2.5:3b`; expect weaker SQL).
 
 ## Setup (once)

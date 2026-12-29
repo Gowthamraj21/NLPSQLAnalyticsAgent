@@ -28,7 +28,7 @@ CH_HOST = os.getenv("CH_HOST", "localhost")
 CH_PORT = int(os.getenv("CH_PORT", "8124"))
 CH_USER = os.getenv("CH_USER", "agent_ro")
 CH_PASSWORD = os.getenv("CH_PASSWORD", "agent_pw")
-CH_DATABASE = os.getenv("CH_DATABASE", "furniture")
+CH_DATABASE = os.getenv("CH_DATABASE", "NlpSql")
 # admin credentials are used ONLY by create_readonly_user.py
 CH_ADMIN_USER = os.getenv("CH_ADMIN_USER", "admin")
 CH_ADMIN_PASSWORD = os.getenv("CH_ADMIN_PASSWORD", "admin")

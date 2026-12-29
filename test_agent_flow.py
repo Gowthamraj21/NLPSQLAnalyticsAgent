@@ -64,9 +64,7 @@ def scalar(sql):
     return tools.get_client().query(sql).result_rows[0][0]
 
 
-REV_BY_REGION = (
-    "SELECT Region, sum(SalesAmount) AS revenue FROM NlpSql.SalesData GROUP BY Region ORDER BY revenue DESC"
-)
+REV_BY_REGION = "SELECT Region, sum(SalesAmount) AS revenue FROM NlpSql.SalesData GROUP BY Region ORDER BY revenue DESC"
 
 
 def n_customers():
