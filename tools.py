@@ -4,8 +4,6 @@ import datetime
 import json
 import re
 from decimal import Decimal
-
-
 import clickhouse_connect
 import pandas as pd
 import plotly.express as px
