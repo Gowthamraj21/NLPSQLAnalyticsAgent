@@ -1,9 +1,10 @@
 """The three tools the LLM can call, plus the automatic chart fallback."""
 
 import datetime
-from decimal import Decimal
 import json
 import re
+from decimal import Decimal
+
 
 import clickhouse_connect
 import pandas as pd
