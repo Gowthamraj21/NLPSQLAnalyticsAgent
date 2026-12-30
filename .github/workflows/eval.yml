@@ -15,7 +15,7 @@ jobs:
     runs-on: [self-hosted, ollama]
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
       - run: .venv/bin/python ingest.py
       - name: Ask the real model the reference questions
