@@ -34,12 +34,9 @@ jobs:
       clickhouse:
         image: clickhouse/clickhouse-server:24.8
         env:
-          CH_HOST: localhost
-          CH_PORT: "8123"
-          CH_DATABASE: NlpSql
-          CH_ADMIN_USER: admin
-          CH_ADMIN_PASSWORD: admin
-          ANONYMIZED_TELEMETRY: "False"
+          CLICKHOUSE_USER: admin
+          CLICKHOUSE_PASSWORD: admin
+          CLICKHOUSE_DB: NlpSql
         ports:
           - 8123:8123
         options: >-
@@ -49,7 +46,10 @@ jobs:
           --health-retries 20
     env:
       CH_HOST: localhost
+      CH_PORT: "8123"
       CH_DATABASE: NlpSql
+      CH_ADMIN_USER: admin
+      CH_ADMIN_PASSWORD: admin
       ANONYMIZED_TELEMETRY: "False"
     steps:
       - uses: actions/checkout@v4
