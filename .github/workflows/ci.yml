@@ -34,9 +34,10 @@ jobs:
       clickhouse:
         image: clickhouse/clickhouse-server:24.8
         env:
-          CLICKHOUSE_USER: admin
+          CLICKHOUSE_USER: default
           CLICKHOUSE_PASSWORD: admin
           CLICKHOUSE_DB: NlpSql
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
         ports:
           - 8123:8123
         options: >-
@@ -48,7 +49,7 @@ jobs:
       CH_HOST: localhost
       CH_PORT: "8123"
       CH_DATABASE: NlpSql
-      CH_ADMIN_USER: admin
+      CH_ADMIN_USER: default
       CH_ADMIN_PASSWORD: admin
       ANONYMIZED_TELEMETRY: "False"
     steps:
@@ -64,7 +65,7 @@ jobs:
       - name: Generate synthetic data and load it with the real ETL
         run: |
           python etl/sample_data.py sample.xlsx
-          python etl/load_excel_to_clickhouse.py sample.xlsx --user admin --password admin
+          python etl/load_excel_to_clickhouse.py sample.xlsx --user default --password admin
       - name: Create the read-only user
         run: python create_readonly_user.py
       - name: End-to-end tests (scripted LLM, real database)
